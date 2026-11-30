@@ -155,13 +155,10 @@ class FSS {
     return jsonDecode(utf8.decode(base64Url.decode(payload)));
   }
 
-  Future<int?> get userId async {
-    final token = await _storage.read(key: _access);
-    if (token == null) return null;
-
+  String? decodeUserId(String token) {
     try {
       final payload = _decodeJwtPayload(token);
-      return payload['user_id'] as int?;
+      return payload['pk'] as String?;
     } catch (_) {
       return null;
     }
