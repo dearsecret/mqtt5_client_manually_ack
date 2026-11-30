@@ -144,4 +144,26 @@ class FSS {
     final values = List<int>.generate(32, (_) => random.nextInt(256));
     return base64Url.encode(values).replaceAll('=', '');
   }
+
+  static Map<String, dynamic> _decodeJwtPayload(String token) {
+    final parts = token.split('.');
+    if (parts.length != 3) {
+      throw const FormatException('Invalid JWT');
+    }
+
+    final payload = base64Url.normalize(parts[1]);
+    return jsonDecode(utf8.decode(base64Url.decode(payload)));
+  }
+
+  Future<int?> get userId async {
+    final token = await _storage.read(key: _access);
+    if (token == null) return null;
+
+    try {
+      final payload = _decodeJwtPayload(token);
+      return payload['user_id'] as int?;
+    } catch (_) {
+      return null;
+    }
+  }
 }

@@ -129,7 +129,7 @@ class AppNetwork {
   }) async {
     try {
       device ??= await FSS.instance.getDevice;
-      await isConnected;
+      await isConnected();
       _messagingToken ??= await getMessagingToken().then((t) async {
         _attestToken ??= await getAttestToken(false);
         return t;
@@ -267,18 +267,36 @@ class AppNetwork {
     String url,
     Uint8List bytes, {
     String contentType = 'image/jpeg',
+    void Function(int sent, int total)? onProgress,
   }) async {
-    return await _client
-        .put(
-          Uri.parse(url),
-          body: bytes,
-          headers: {
-            'Content-Type': contentType,
-            'Content-Length': bytes.length.toString(),
-          },
-        )
-        .timeout(const Duration(seconds: 10))
-        .then((r) => r.statusCode == 200);
+    const chunkSize = 256 * 1024;
+
+    final request =
+        http.StreamedRequest('PUT', Uri.parse(url))
+          ..contentLength = bytes.length
+          ..headers.addAll({'Content-Type': contentType});
+
+    final responseFuture = _client.send(request);
+
+    try {
+      var sent = 0;
+
+      for (var i = 0; i < bytes.length; i += chunkSize) {
+        final end = min(i + chunkSize, bytes.length);
+        final chunk = bytes.sublist(i, end);
+
+        request.sink.add(chunk);
+
+        sent += chunk.length;
+        onProgress?.call(sent, bytes.length);
+      }
+
+      await request.sink.close();
+      final response = await responseFuture.timeout(const Duration(minutes: 2));
+      return response.statusCode == 200;
+    } catch (_) {
+      rethrow;
+    }
   }
 }
 
