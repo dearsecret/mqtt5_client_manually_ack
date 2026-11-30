@@ -152,7 +152,13 @@ class FSS {
     }
 
     final payload = base64Url.normalize(parts[1]);
-    return jsonDecode(utf8.decode(base64Url.decode(payload)));
+    final decoded = jsonDecode(utf8.decode(base64Url.decode(payload)));
+
+    if (decoded is! Map<String, dynamic>) {
+      throw const FormatException('Invalid JWT payload');
+    }
+
+    return decoded;
   }
 
   String? decodeUserId(String token) {
