@@ -293,7 +293,7 @@ class AppNetwork {
 
       await request.sink.close();
       final response = await responseFuture.timeout(const Duration(minutes: 2));
-      return response.statusCode == 200;
+      return response.statusCode >= 200 && response.statusCode < 300;
     } catch (_) {
       rethrow;
     }
