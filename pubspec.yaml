@@ -10,7 +10,7 @@ dependencies:
   event_bus: "^2.0.1"
   meta: "^1.15.0"
   characters: "^1.4.0"
-  flutter_secure_storage: "^9.2.0"
+  flutter_secure_storage: ^10.2.0
   http: ^1.1.0
   unique_device_identifier: ^2.0.4
 
