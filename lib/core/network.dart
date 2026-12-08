@@ -209,7 +209,7 @@ class AppNetwork {
     try {
       final uri = _buildUri('/auth/refresh');
       final token = await getAttestToken(true);
-      final refresh = await FSS.instance.refreshToken();
+      final refresh = await FSS.instance.refreshToken;
       if (token == null) throw AppNetworkException.appcheckErr;
       if (refresh == null) throw AppNetworkException.authErr;
       final response = await _client
