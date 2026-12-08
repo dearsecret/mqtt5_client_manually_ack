@@ -130,10 +130,9 @@ class AppNetwork {
     try {
       device ??= await FSS.instance.getDevice;
       await isConnected();
-      _messagingToken ??= await getMessagingToken().then((t) async {
-        _attestToken ??= await getAttestToken(false);
-        return t;
-      });
+      _attestToken = await getAttestToken(false);
+      if (_attestToken == null) throw AppNetworkException.appcheckErr;
+      if (includeFcm) _messagingToken ??= await getMessagingToken();
       final encodedBody = body != null ? jsonEncode(body) : null;
       Future<http.Response> requestFn() async {
         final uri = _buildUri(path, queryParameters: queryParameters);
