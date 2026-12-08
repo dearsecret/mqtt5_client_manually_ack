@@ -42,7 +42,6 @@ class AppNetwork {
     this._baseUri, {
     required this.getAttestToken,
     required this.getMessagingToken,
-    required this.isConnected,
     required this.notify,
   });
   final Uri _baseUri;
@@ -68,7 +67,6 @@ class AppNetwork {
   /// 생성 전 할당 필수
   final Future<String?> Function(bool) getAttestToken;
   final Future<String?> Function() getMessagingToken;
-  final Future<bool> Function() isConnected;
   final void Function(String?) notify;
 
   late String? device;
@@ -79,7 +77,6 @@ class AppNetwork {
     required String baseUrl,
     required Future<String?> Function(bool) getAttestToken,
     required Future<String?> Function() getMessagingToken,
-    required Future<bool> Function() isConnected,
     required void Function(String?) notify,
   }) async {
     if (_instance != null) return _instance!;
@@ -90,7 +87,6 @@ class AppNetwork {
       Uri.parse(baseUrl),
       getAttestToken: getAttestToken,
       getMessagingToken: getMessagingToken,
-      isConnected: isConnected,
       notify: notify,
     );
 
@@ -152,7 +148,6 @@ class AppNetwork {
   }) async {
     try {
       device ??= await FSS.instance.getDevice;
-      await isConnected();
       _attestToken = await getAttestToken(false);
       if (_attestToken == null) throw AppNetworkException.appcheckErr;
       if (includeFcm) _messagingToken ??= await getMessagingToken();
