@@ -43,6 +43,7 @@ class AppNetwork {
     required this.getAttestToken,
     required this.getMessagingToken,
     required this.notify,
+    this.onError,
   });
   final Uri _baseUri;
   static Uri get baseUri => instance._baseUri;
@@ -67,6 +68,7 @@ class AppNetwork {
   /// 생성 전 할당 필수
   final Future<String?> Function(bool) getAttestToken;
   final Future<String?> Function() getMessagingToken;
+  final void Function(Object error, StackTrace stackTrace)? onError;
   final void Function(String?) notify;
 
   late String? device;
@@ -78,6 +80,7 @@ class AppNetwork {
     required Future<String?> Function(bool) getAttestToken,
     required Future<String?> Function() getMessagingToken,
     required void Function(String?) notify,
+    void Function(Object error, StackTrace stackTrace)? onError,
   }) async {
     if (_instance != null) return _instance!;
 
@@ -88,6 +91,7 @@ class AppNetwork {
       getAttestToken: getAttestToken,
       getMessagingToken: getMessagingToken,
       notify: notify,
+      onError: onError,
     );
 
     network
@@ -184,7 +188,7 @@ class AppNetwork {
           statusCode: result.statusCode,
         );
       return result;
-    } catch (e) {
+    } catch (e, st) {
       // Custom AppNetworkException
       // .. TypeError, FormatExecption
       // IOException (최상위 부모 인터페이스)
@@ -193,6 +197,7 @@ class AppNetwork {
       // └── TlsException (SSL/TLS 보안 프로토콜 관련 총괄 실패)
       //       ├── HandshakeException (암호화 연결 악수 단계 실패 - 버전 불일치 등)
       //       └── CertificateException (인증서 만료, 신뢰할 수 없는 사설 인증서 등)
+      onError?.call(e, st);
       rethrow;
     } finally {}
   }
