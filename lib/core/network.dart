@@ -38,7 +38,13 @@ class HttpResult<T> {
 }
 
 class AppNetwork {
-  AppNetwork._(this._baseUri);
+  AppNetwork._(
+    this._baseUri, {
+    required this.getAttestToken,
+    required this.getMessagingToken,
+    required this.isConnected,
+    required this.notify,
+  });
   final Uri _baseUri;
   static Uri get baseUri => instance._baseUri;
 
@@ -60,21 +66,38 @@ class AppNetwork {
   static const Duration timeout = Duration(seconds: 10);
 
   /// 생성 전 할당 필수
-  late Future<String?> Function(bool) getAttestToken;
-  late Future<String?> Function() getMessagingToken;
-  late Future<bool> Function() isConnected;
-  late void Function(String?) notify;
+  final Future<String?> Function(bool) getAttestToken;
+  final Future<String?> Function() getMessagingToken;
+  final Future<bool> Function() isConnected;
+  final void Function(String?) notify;
+
   late String? device;
 
   String? acc, _attestToken, _messagingToken;
 
-  static FutureOr<AppNetwork> init({required String baseUrl}) async {
+  static Future<AppNetwork> init({
+    required String baseUrl,
+    required Future<String?> Function(bool) getAttestToken,
+    required Future<String?> Function() getMessagingToken,
+    required Future<bool> Function() isConnected,
+    required void Function(String?) notify,
+  }) async {
     if (_instance != null) return _instance!;
+
     final (:acc, :device) = await FSS.instance.properties;
-    final network = AppNetwork._(Uri.parse(baseUrl));
+
+    final network = AppNetwork._(
+      Uri.parse(baseUrl),
+      getAttestToken: getAttestToken,
+      getMessagingToken: getMessagingToken,
+      isConnected: isConnected,
+      notify: notify,
+    );
+
     network
       ..acc = acc
       ..device = device;
+
     return _instance = network;
   }
 
@@ -180,7 +203,7 @@ class AppNetwork {
   }
 
   Future<void> refreshes() async {
-    if (_refreshCompleter?.isCompleted ?? false)
+    if (_refreshCompleter != null)
       return _refreshCompleter!.future.timeout(timeout);
     _refreshCompleter = Completer<void>();
     try {
