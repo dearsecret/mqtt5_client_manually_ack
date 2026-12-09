@@ -207,7 +207,7 @@ class AppNetwork {
       return _refreshCompleter!.future.timeout(timeout);
     _refreshCompleter = Completer<void>();
     try {
-      final uri = _buildUri('/auth/refresh');
+      final uri = _buildUri('/users/refresh');
       final token = await getAttestToken(true);
       final refresh = await FSS.instance.refreshToken;
       if (token == null) throw AppNetworkException.appcheckErr;
