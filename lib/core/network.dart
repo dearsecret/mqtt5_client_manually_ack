@@ -127,8 +127,14 @@ class AppNetwork {
       if (iPath.host != _baseUri.host) throw FormatException("잘못된 요청입니다.");
       return iPath;
     }
+
     String nPath = path.startsWith('/') ? path : '/$path';
+
     if (!nPath.startsWith(version)) nPath = '$version$nPath';
+
+    // Django APPEND_SLASH 규칙에 맞춰 trailing slash 자동 추가
+    if (!nPath.endsWith('/')) nPath = '$nPath/';
+
     return _baseUri
         .resolve(nPath.startsWith('/') ? nPath.substring(1) : nPath)
         .replace(
@@ -207,7 +213,7 @@ class AppNetwork {
       return _refreshCompleter!.future.timeout(timeout);
     _refreshCompleter = Completer<void>();
     try {
-      final uri = _buildUri('/users/refresh');
+      final uri = _buildUri('/users/refresh/');
       final token = await getAttestToken(true);
       final refresh = await FSS.instance.refreshToken;
       if (token == null) throw AppNetworkException.appcheckErr;
