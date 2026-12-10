@@ -211,13 +211,17 @@ class AppNetwork {
   Future<void> refreshes() async {
     if (_refreshCompleter != null)
       return _refreshCompleter!.future.timeout(timeout);
+
     _refreshCompleter = Completer<void>();
+
     try {
       final uri = _buildUri('/users/refresh/');
-      final token = await getAttestToken(true);
+      final token = await _getValidAttestToken();
       final refresh = await FSS.instance.refreshToken;
+
       if (token == null) throw AppNetworkException.appcheckErr;
       if (refresh == null) throw AppNetworkException.authErr;
+
       final response = await _client
           .post(
             uri,
@@ -229,21 +233,26 @@ class AppNetwork {
             body: jsonEncode({'refresh': refresh}),
           )
           .timeout(timeout);
+
       final statusCode = response.statusCode;
       if (statusCode == 401) throw AppNetworkException.authErr;
+
       if (response.isSuccess) {
         final data = Map<String, String>.from(jsonDecode(response.body));
+
         if (AppSecurity.inputs.containsAll(data.keys)) {
           await FSS.instance
               .saveAll(access: data[FSS._access]!, refresh: data[FSS._refresh]!)
               .then((_) => acc = data[FSS._access]);
         }
       }
+
       _attestToken = token;
       _refreshCompleter?.complete();
     } catch (e) {
-      if (e is AppNetworkException && e.isAuthErr)
+      if (e is AppNetworkException && e.isAuthErr) {
         await FSS.instance.clear().then((_) => acc = null);
+      }
       _refreshCompleter!.completeError(e);
       rethrow;
     } finally {
@@ -326,6 +335,29 @@ class AppNetwork {
     } catch (_) {
       rethrow;
     }
+  }
+
+  Future<String?> _getValidAttestToken() async {
+    var token = await getAttestToken(false);
+    bool needsRefresh = true;
+    if (token != null) {
+      try {
+        final payload = FSS.decodeJwtPayload(token);
+        final exp = payload['exp'] as int?;
+        final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
+        needsRefresh = exp == null || exp - now <= 300;
+      } catch (_) {
+        needsRefresh = true;
+      }
+    }
+
+    if (needsRefresh) {
+      token = await getAttestToken(true);
+      if (token == null) return null;
+      await Future.delayed(const Duration(seconds: 2));
+    }
+
+    return token;
   }
 }
 
