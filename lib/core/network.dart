@@ -233,12 +233,7 @@ class AppNetwork {
       if (statusCode == 401) throw AppNetworkException.authErr;
       if (response.isSuccess) {
         final data = Map<String, String>.from(jsonDecode(response.body));
-        print('[REFRESH] RESPONSE KEYS: ${data.keys.toSet()}');
-        print('[REFRESH] EXPECTED KEYS: ${AppSecurity.inputs}');
-        print(
-          '[REFRESH] KEYS MATCH: ${AppSecurity.inputs == data.keys.toSet()}',
-        );
-        if (AppSecurity.inputs == data.keys.toSet()) {
+        if (AppSecurity.inputs.containsAll(data.keys)) {
           await FSS.instance
               .saveAll(access: data[FSS._access]!, refresh: data[FSS._refresh]!)
               .then((_) => acc = data[FSS._access]);
