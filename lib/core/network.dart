@@ -222,6 +222,7 @@ class AppNetwork {
           .post(
             uri,
             headers: {
+              ...defaultHeaders,
               if (device != null) 'X-DEVICE-ID': device!,
               'X-Firebase-AppCheck': token,
             },
