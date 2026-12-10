@@ -126,18 +126,15 @@ class FSS {
   Future<Map<String, String>> getUserProperty() async {
     final deviceKey = AppSecurity.device.name;
     final data = await _storage.readAll();
+    if (data[deviceKey] == null) data[deviceKey] = await getDevice;
     final storageKeys = data.keys.toSet();
-    if (data[deviceKey] == null) {
-      data[deviceKey] = await getDevice;
-    }
-    if (storageKeys.containsAll(AppSecurity.inputs))
+    if (storageKeys.containsAll(AppSecurity.inputs)) {
       return Map<String, String>.from(data)
         ..removeWhere((k, _) => AppSecurity.values.byName(k).hidden);
+    }
+
     if (storageKeys.contains(_access)) await clear();
-    return Map<String, String>.from({
-      if (storageKeys.contains(deviceKey))
-        AppSecurity.device.name: data[AppSecurity.device.name],
-    });
+    return {deviceKey: data[deviceKey]!};
   }
 
   Future<({String? device, String? acc})> get properties async =>
