@@ -151,25 +151,20 @@ class FSS {
     return base64Url.encode(values).replaceAll('=', '');
   }
 
-  static Map<String, dynamic> _decodeJwtPayload(String token) {
+  static Map<String, dynamic> decodeJwtPayload(String token) {
     final parts = token.split('.');
-    if (parts.length != 3) {
-      throw const FormatException('Invalid JWT');
-    }
-
+    if (parts.length != 3) throw const FormatException('Invalid JWT');
     final payload = base64Url.normalize(parts[1]);
     final decoded = jsonDecode(utf8.decode(base64Url.decode(payload)));
-
-    if (decoded is! Map<String, dynamic>) {
+    if (decoded is! Map<String, dynamic>)
       throw const FormatException('Invalid JWT payload');
-    }
 
     return decoded;
   }
 
   String? decodeUserId(String token) {
     try {
-      final payload = _decodeJwtPayload(token);
+      final payload = decodeJwtPayload(token);
       return payload['pk'] as String?;
     } catch (_) {
       return null;
