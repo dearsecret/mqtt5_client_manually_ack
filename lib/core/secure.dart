@@ -120,7 +120,7 @@ class FSS {
       await _storage.delete(key: _access);
       await _storage.delete(key: _refresh);
       await _storage.delete(key: AppSecurity.encrypt.name);
-    });
+    }, retryCount: 2);
   }
 
   Future<Map<String, String>> getUserProperty() async {
