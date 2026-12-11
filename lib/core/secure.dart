@@ -119,7 +119,6 @@ class FSS {
     await _execute(() async {
       await _storage.delete(key: _access);
       await _storage.delete(key: _refresh);
-      await _storage.delete(key: AppSecurity.encrypt.name);
     }, retryCount: 2);
   }
 
