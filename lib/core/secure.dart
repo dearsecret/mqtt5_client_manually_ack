@@ -157,13 +157,4 @@ class FSS {
 
     return decoded;
   }
-
-  String? decodeUserId(String token) {
-    try {
-      final payload = decodeJwtPayload(token);
-      return payload['pk'] as String?;
-    } catch (_) {
-      return null;
-    }
-  }
 }
