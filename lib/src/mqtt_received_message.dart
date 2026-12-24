@@ -35,7 +35,7 @@ extension MqttReceivedMessageX on MqttReceivedMessage<MqttMessage> {
 
   Object? get decodedPayload {
     final str = payloadString;
-    if (str == null) return null;
+    if (str == null || str.isEmpty) return null;
     return jsonDecode(str);
   }
 }
