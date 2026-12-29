@@ -337,6 +337,22 @@ class AppNetwork {
     }
   }
 
+  Future<bool> uploadPostToS3({
+    required String url,
+    required Map<String, String> fields,
+    required File file,
+    Duration timeout = const Duration(minutes: 2),
+  }) async {
+    final request =
+        http.MultipartRequest('POST', Uri.parse(url))
+          ..fields.addAll(fields)
+          ..files.add(await http.MultipartFile.fromPath('file', file.path));
+
+    final response = await _client.send(request).timeout(timeout);
+
+    return response.statusCode >= 200 && response.statusCode < 300;
+  }
+
   Future<String?> _getValidAttestToken() async {
     var token = await getAttestToken(false);
     bool needsRefresh = true;
